@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MedMentor AI</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+body { margin:0; font-family:'Segoe UI'; background:#f4f6f9; }
+/* AUTH */
+/* AUTH */
+.auth {
+    background: url('images/skin-bg.jpg') no-repeat center center;
+    background-size: cover;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+/* BOX */
+.auth-box {
+    background: rgba(255,255,255,0.95);
+    padding: 40px 30px;
+    border-radius: 15px;
+    width: 320px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+/* TITLE */
+.auth-box h2 {
+    font-size: 32px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: #6c63ff;
+}
+
+/* INPUTS */
+.auth input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+
+/* BUTTONS (plus petits) */
+.auth button {
+    width: 80%;
+    padding: 10px;
+    margin: 8px auto;
+    border-radius: 10px;
+    border: none;
+    background: #6c63ff;
+    color: white;
+    cursor: pointer;
+    display: block;
+    transition: 0.3s;
+}
+
+/* HOVER */
+.auth button:hover {
+    background: #5751d1;
+    transform: scale(1.03);
+}
+
+/* Google button container */
+#gSignInDiv {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+}
+.divider span {
+    margin: 2px;
+    color: #b6b5cdf5;
+   
+}
+
+/* APP */
+.app { display:flex; height:100vh; }
+.sidebar { width:260px; background:linear-gradient(180deg,#1f1f2e,#2d2f45); color:white; padding:15px; display:flex; flex-direction:column; }
+.chat-history { flex:1; overflow-y:auto; }
+.chat-item { padding:10px; border-radius:10px; background:rgba(255,255,255,0.1); margin-bottom:10px; cursor:pointer; display:flex; justify-content:space-between; }
+.new-chat { padding:10px; border-radius:10px; background:#6c63ff; text-align:center; cursor:pointer; margin-bottom:15px; }
+.sidebar-footer { margin-top:auto; }
+.learn-more, .profile { padding:10px; border-radius:10px; background:rgba(255,255,255,0.1); margin-bottom:10px; cursor:pointer; }
+.main { flex:1; display:flex; flex-direction:column; }
+.header { background:white; padding:40px; font-size:28px; text-align:center; font-weight:bold; }
+.chat { flex:1; padding:20px; overflow-y:auto; }
+.message {border-radius:10px; margin:5px 0; max-width:60%; padding: 10px;}
+.user { background:#6c63ff; color:white; margin-left:auto; }
+.bot { background:#ddd; margin-right:auto;}
+.input-row { display:flex; gap:10px; padding:10px; background:white; }
+.plus-btn { width:40px;height:40px;border-radius:50%;background:#6c63ff;color:white;display:flex;align-items:center;justify-content:center;cursor:pointer; }
+textarea { flex:1; padding:10px; border-radius:10px; border:1px solid #ccc; }
+button { padding:10px; border-radius:10px; border:none; background:#6c63ff; color:white; cursor:pointer; }
+#image { display:none; }
+img.preview { max-width:200px; border-radius:10px; margin-top:5px; }
+/* Learn page */
+.learn-page { position:fixed; top:0; left:0; width:100%; height:100%; background:white; z-index:999; overflow:auto; padding:40px; display:none; }
+.close-btn { position:absolute; top:20px; right:20px; cursor:pointer; font-size:24px; }
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="authPage" class="auth">
+    <div class="auth-box">
+        <h2>🧠 MedMentor</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="signup()">Sign Up</button>
+        <button onclick="login()">Login</button>
+        <div class="divider"><span>OR</span></div>
+        <div id="gSignInDiv"></div>
+    </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app" style="display:none;">
+    <div class="sidebar">
+        <div class="new-chat" onclick="createNewChat()">+ New Chat</div>
+        <div class="chat-history" id="history"></div>
+        <div class="sidebar-footer">
+            <div class="learn-more" onclick="openLearn()">📘 Learn More</div>
+            <div class="profile">
+                <div id="avatar" style="width:35px;height:35px;border-radius:50%;background:#6c63ff;display:flex;align-items:center;justify-content:center;"></div>
+                <div id="usernameDisplay"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="header">🩺 Skin Lesion Assistant</div>
+        <div id="content"></div>
+        <div class="input-row">
+            <div class="plus-btn" onclick="document.getElementById('image').click()">+</div>
+            <textarea id="text" placeholder="Type your message..."></textarea>
+            <button onclick="sendMessage()">Send</button>
+        </div>
+        <input type="file" id="image" onchange="previewImage(event)">
+    </div>
+</div>
+
+<!-- Learn More -->
+<div class="learn-page" id="learnPage">
+    <span class="close-btn" onclick="closeLearn()">×</span>
+    <h2>📘 Skin Conditions</h2>
+    <h3>Acne</h3><p>Pimples caused by clogged pores and oil.</p>
+    <h3>Eczema</h3><p>Dry, itchy and inflamed skin.</p>
+    <h3>Psoriasis</h3><p>Red patches with white scales.</p>
+    <h3>Melanoma</h3><p>Serious skin cancer with dark irregular spots.</p>
+    <h3>Normal Skin</h3><p>No visible disease.</p>
+</div>
+
+<script>
+let chats=[]; let currentChatId=null; let username=""; let attachedFile=null;
+
+// -------- Auth --------
+function signup(){
+    const u=document.getElementById("username").value;
+    const p=document.getElementById("password").value;
+    if(!u||!p) return alert("Enter username and password");
+    fetch("http://localhost:5000/signup",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({username:u,password:p})
+    }).then(res=>res.json()).then(data=>{
+        if(data.success){ alert("Account created!"); login(); }
+        else alert(data.message);
+    });
+}
+
+function login(){
+    const u=document.getElementById("username").value;
+    const p=document.getElementById("password").value;
+    if(!u||!p) return alert("Enter username and password");
+    fetch("http://localhost:5000/login",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({username:u,password:p})
+    }).then(res=>res.json()).then(data=>{
+        if(data.success){ username=data.username; startApp(); }
+        else alert(data.message);
+    });
+}
+
+// -------- Google OAuth2 --------
+function handleCredentialResponse(response){
+    fetch("http://localhost:5000/google-login",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({token: response.credential})
+    }).then(res=>res.json()).then(data=>{
+        if(data.success){ username=data.username; startApp(); }
+        else alert(data.message);
+    });
+}
+
+window.onload=function(){
+    google.accounts.id.initialize({
+        client_id: "TON_CLIENT_ID_GOOGLE",
+        callback: handleCredentialResponse
+    });
+    google.accounts.id.renderButton(
+        document.getElementById("gSignInDiv"),
+        { theme:"outline", size:"large" }
+    );
+}
+
+// -------- App --------
+function startApp(){
+    document.getElementById("authPage").style.display="none";
+    document.getElementById("app").style.display="flex";
+    document.getElementById("usernameDisplay").innerText=username;
+    document.getElementById("avatar").innerText=username[0].toUpperCase();
+    createNewChat();
+    loadChatsFromDB();
+}
+
+function createNewChat(){
+    currentChatId=Date.now();
+    document.getElementById("content").innerHTML='<div class="chat" id="chat"></div>';
+}
+
+function previewImage(e){
+    attachedFile=e.target.files[0];
+    if(!attachedFile) return;
+    let img=document.createElement("img");
+    img.src=URL.createObjectURL(attachedFile);
+    img.className="preview";
+    document.getElementById("chat").appendChild(img);
+}
+
+function addMessage(text,sender){
+    let chatBox=document.getElementById("chat");
+    let div=document.createElement("div");
+    div.className="message "+sender;
+    div.innerText=text;
+    chatBox.appendChild(div);
+    let chat=chats.find(c=>c.id===currentChatId)||{id:currentChatId,title:text,messages:[]};
+    chat.messages.push({text,sender});
+    chat.title=chat.messages[0].text.substring(0,20);
+    if(!chats.find(c=>c.id===currentChatId)) chats.push(chat);
+    saveChatToDB(chat);
+    renderHistory();
+}
+
+function sendMessage(){
+    const text=document.getElementById("text").value;
+    if(!text && !attachedFile) return alert("Enter text or attach image");
+    addMessage(text||"[Image]","user");
+    let formData=new FormData();
+    if(attachedFile) formData.append("image",attachedFile);
+    fetch("http://localhost:5000/predict",{method:"POST",body:formData})
+    .then(res=>res.json()).then(data=>{
+        let msg=`Prediction: ${data.prediction_main} (Confidence: ${data.confidence})\nTop3: ${data.top3.join(", ")}\n⚠️ Not a medical diagnosis.`;
+        addMessage(msg,"bot");
+        attachedFile=null;
+    });
+    document.getElementById("text").value="";
+    document.getElementById("image").value="";
+}
+
+// -------- Chats History --------
+function renderHistory(){
+    const history=document.getElementById("history");
+    history.innerHTML="";
+    chats.forEach(chat=>{
+        const div=document.createElement("div");
+        div.className="chat-item";
+        div.innerHTML=`${chat.title} <span onclick="deleteChat(${chat.id})">🗑️</span>`;
+        div.onclick=()=>loadChat(chat.id);
+        history.appendChild(div);
+    });
+}
+
+function deleteChat(id){
+    chats=chats.filter(c=>c.id!==id);
+    renderHistory();
+}
+
+function loadChat(id){
+    currentChatId=id;
+    const chat=chats.find(c=>c.id===id);
+    let html='<div class="chat" id="chat">';
+    chat.messages.forEach(m=>{ html+=`<div class="message ${m.sender}">${m.text}</div>` });
+    html+='</div>';
+    document.getElementById("content").innerHTML=html;
+}
+
+// -------- DB --------
+function saveChatToDB(chat){
+    fetch("http://localhost:5000/save-chat",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(chat)
+    });
+}
+
+function loadChatsFromDB(){
+    fetch("http://localhost:5000/get-chats")
+    .then(res=>res.json())
+    .then(data=>{
+        chats=data;
+        renderHistory();
+    });
+}
+
+// -------- Learn More --------
+function openLearn(){ document.getElementById("learnPage").style.display="block"; }
+function closeLearn(){ document.getElementById("learnPage").style.display="none"; }
+
+</script>
+</body>
+</html>
